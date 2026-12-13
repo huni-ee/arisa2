@@ -11,18 +11,18 @@ if [[ -n "$status" ]]; then
     exit 1
 fi
 
-if [[ "$(git branch --show-current)" != "main" ]]; then
-    echo "release must be created from main" >&2
+if [[ "$(git branch --show-current)" != "dev" ]]; then
+    echo "release must be created from dev" >&2
     exit 1
 fi
 
 cargo ndk --version >/dev/null
 gh auth status >/dev/null
 
-git fetch --quiet origin main
+git fetch --quiet origin dev
 commit="$(git rev-parse HEAD)"
-if [[ "$commit" != "$(git rev-parse origin/main)" ]]; then
-    echo "HEAD does not match origin/main" >&2
+if [[ "$commit" != "$(git rev-parse origin/dev)" ]]; then
+    echo "HEAD does not match origin/dev" >&2
     exit 1
 fi
 
@@ -30,7 +30,7 @@ package_id="$(cargo pkgid)"
 version="${package_id##*@}"
 tag="v$version"
 
-if gh release view "$tag" --repo ye-seola/arisa2 >/dev/null 2>&1; then
+if gh release view "$tag" --repo huni-ee/arisa2 >/dev/null 2>&1; then
     echo "release $tag already exists" >&2
     exit 1
 fi
@@ -59,7 +59,7 @@ gh release create "$tag" \
     "$arm64_artifact" \
     "$x86_64_artifact" \
     "prebuilts/fileprovider.apk" \
-    --repo ye-seola/arisa2 \
+    --repo huni-ee/arisa2 \
     --target "$commit" \
     --title "arisa $tag" \
     --generate-notes
