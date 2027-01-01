@@ -141,6 +141,12 @@ fn configure_share_target(
     put_long(env, intent, "key_id", channel_id)?;
     put_int(env, intent, "key_type", 1)?;
     put_bool(env, intent, "key_from_direct_share", true)?;
+    put_string(
+        env,
+        intent,
+        "android.intent.extra.shortcut.ID",
+        &channel_id.to_string(),
+    )?;
     add_flags(env, intent, 0x0000_0001 | 0x1000_0000 | 0x0400_0000)
 }
 
